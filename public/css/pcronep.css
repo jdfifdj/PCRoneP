@@ -709,7 +709,13 @@ img { display: block; max-width: 100%; }
 
 .gacha .row h3 { font-size: 13.5px; }
 .gacha__body .meta { font-size: 10px; margin-top: 2px; }
-.gacha__body .advice { font-size: 12.5px; line-height: 1.45; -webkit-line-clamp: 3; }
+.gacha__body .advice {
+  font-size: 12.5px;
+  line-height: 1.5;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
 .weapon .advice { font-size: 12.5px; line-height: 1.45; -webkit-line-clamp: 3; }
 
 /* 专武 */
