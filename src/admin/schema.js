@@ -14,14 +14,24 @@ const image = (key, label, target, options = {}) => ({
 const text = (key, label, options = {}) => ({ key, label, type: 'text', ...options });
 const datetime = (key, label) => ({ key, label, type: 'datetime', required: true });
 const textarea = (key, label, options = {}) => ({ key, label, type: 'textarea', ...options });
+const richtext = (key, label, options = {}) => ({
+  key,
+  label,
+  type: 'richtext',
+  richKey: key + 'Html',
+  ...options
+});
+
+const detailHint = (label) =>
+  `支持加粗、下划线、删除线和文字颜色；「${label}：」无需手动输入，前台会自动以蓝色加粗显示。`;
 
 const SECTIONS = {
   activities: {
     key: 'activities',
     title: '重要活动',
     singular: '活动',
-    description: '一图流左侧的活动日程，图标决定它进入探索 / 活动 / 抽卡 / 庆典哪一列。',
-    store: 'pcronep',
+    description: '一图流左侧的活动日程，图标决定它进入探索 / 活动 / 抽卡 / 庆典哪一列。数据保存在 data/daydata.json。',
+    store: 'daydata',
     collection: 'activities',
     fields: [
       text('name', '活动名称', { required: true, placeholder: '例：「普通关卡」掉落量 2 倍' }),
@@ -47,12 +57,12 @@ const SECTIONS = {
       image('image', '卡池图片', 'pools'),
       datetime('start', '开始时间'),
       datetime('end', '结束时间'),
-      textarea('advice', '抽卡建议', { rows: 5, hint: '纯文本；换行会保留。关键词按「高亮词」规则自动着色。' })
+      richtext('advice', '抽卡建议', { rows: 5, wide: true, hint: detailHint('抽卡建议') })
     ],
     columns: ['name', 'image', 'start', 'end', 'advice'],
     search: ['name', 'advice'],
     sort: { key: 'start', dir: 'desc' },
-    defaults: () => ({ name: '', image: '', advice: '', ...defaultRange() })
+    defaults: () => ({ name: '', image: '', advice: '抽卡建议：', ...defaultRange() })
   },
 
   specialWeapons: {
@@ -67,12 +77,12 @@ const SECTIONS = {
       image('image', '专武图片', 'weapons'),
       datetime('start', '开始时间'),
       datetime('end', '结束时间'),
-      textarea('advice', '开专建议', { rows: 5 })
+      richtext('advice', '开专建议', { rows: 5, wide: true, hint: detailHint('开专建议') })
     ],
     columns: ['name', 'image', 'start', 'end', 'advice'],
     search: ['name', 'advice'],
     sort: { key: 'start', dir: 'desc' },
-    defaults: () => ({ name: '', image: '', advice: '', ...defaultRange() })
+    defaults: () => ({ name: '', image: '', advice: '开专建议：', ...defaultRange() })
   },
 
   sixStar: {
@@ -112,32 +122,6 @@ const SECTIONS = {
     search: ['name', 'advice'],
     sort: { key: 'start', dir: 'desc' },
     defaults: () => ({ name: '', image: '', advice: '', ...defaultRange() })
-  },
-
-  highlightKeywords: {
-    key: 'highlightKeywords',
-    title: '高亮词',
-    singular: '高亮词',
-    description: '卡池 / 专武建议中自动着色。关键词越长优先级越高。',
-    store: 'pcronep',
-    collection: 'highlightKeywords',
-    fields: [
-      text('keyword', '关键词', { required: true, placeholder: '例：必抽' }),
-      {
-        key: 'className',
-        label: '颜色',
-        type: 'select',
-        required: true,
-        options: [
-          { value: 'highlight-red', label: '红色（强推荐 / 警告）' },
-          { value: 'highlight-blue', label: '蓝色（建议）' },
-          { value: 'highlight-orange', label: '橙色（注意）' }
-        ]
-      }
-    ],
-    columns: ['keyword', 'className'],
-    search: ['keyword'],
-    defaults: () => ({ keyword: '', className: 'highlight-red' })
   },
 
   articles: {
@@ -205,8 +189,7 @@ const NAV = [
       { key: 'gachaPools', href: '/admin/gachaPools', label: '卡池' },
       { key: 'specialWeapons', href: '/admin/specialWeapons', label: '专武' },
       { key: 'sixStar', href: '/admin/sixStar', label: '六星' },
-      { key: 'huodong', href: '/admin/huodong', label: '兑换角色' },
-      { key: 'highlightKeywords', href: '/admin/highlightKeywords', label: '高亮词' }
+      { key: 'huodong', href: '/admin/huodong', label: '兑换角色' }
     ]
   },
   {

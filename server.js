@@ -52,7 +52,7 @@ app.get('/', (req, res) => {
 });
 
 app.get('/PCRoneP', (req, res) => {
-  res.render('PCRoneP', buildPcronep(store.get('pcronep'), store.get('site')));
+  res.render('PCRoneP', buildPcronep(store.get('pcronep'), store.get('daydata'), store.get('site')));
 });
 
 app.get('/PCRoneGHZ', (req, res) => {

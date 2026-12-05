@@ -154,7 +154,7 @@
                       <span class="pill pill--<%= pool.status %>" data-state title="<%= pool.stateCN %>"><%= pool.stateLabel %></span>
                     </div>
                     <p class="meta"><%= pool.range %></p>
-                    <% if (pool.advice) { %>
+                    <% if (pool.adviceHtml) { %>
                     <p class="advice" title="<%= pool.advice %>"><%- pool.adviceHtml %></p>
                     <% } %>
                   </div>
@@ -189,7 +189,7 @@
                       <span class="weapon__time" data-countdown><%= weapon.countdown %></span>
                     </div>
                     <p class="meta"><%= weapon.range %></p>
-                    <% if (weapon.advice) { %>
+                    <% if (weapon.adviceHtml) { %>
                     <p class="advice" title="<%= weapon.advice %>"><%- weapon.adviceHtml %></p>
                     <% } %>
                   </div>
@@ -240,7 +240,7 @@
                   </button>
                   <div class="role__body">
                     <h3><%= role.name %></h3>
-                    <% if (role.advice) { %>
+                    <% if (role.adviceHtml) { %>
                     <p class="advice" title="<%= role.advice %>"><%- role.adviceHtml %></p>
                     <% } %>
                   </div>

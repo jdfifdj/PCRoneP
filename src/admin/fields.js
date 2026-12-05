@@ -1,6 +1,11 @@
 'use strict';
 
 const { fromLocalInput, toLocalInput, formatDateTime } = require('./dates');
+const {
+  sanitizeAdviceHtml,
+  adviceHtmlFromPlain,
+  advicePlainFromHtml
+} = require('../richtext');
 
 function text(value) {
   return String(value == null ? '' : value).trim();
@@ -30,6 +35,22 @@ function readFields(fields, body, existing = {}) {
     if (field.type === 'textarea') {
       item[field.key] = value;
       if (field.required && !value) errors[field.key] = `请填写${field.label}`;
+      continue;
+    }
+
+    if (field.type === 'richtext') {
+      const html = sanitizeAdviceHtml(body[field.richKey]);
+      const plain = advicePlainFromHtml(html);
+      const fallback = text(body[field.key]);
+      if (!plain && fallback) {
+        // 没有启用 JS 时富文本编辑器不会提交，退回 noscript 里的纯文本
+        item[field.key] = fallback;
+        item[field.richKey] = adviceHtmlFromPlain(fallback);
+      } else {
+        item[field.key] = plain;
+        item[field.richKey] = html;
+      }
+      if (field.required && !item[field.key]) errors[field.key] = `请填写${field.label}`;
       continue;
     }
 
@@ -130,8 +151,31 @@ function readFields(fields, body, existing = {}) {
 function formValues(fields, item) {
   const values = {};
   for (const field of fields) {
+    if (field.type === 'richtext') {
+      const plain = item?.[field.key] ?? '';
+      values[field.key] = plain;
+      values[field.richKey] = item?.[field.richKey]
+        ? sanitizeAdviceHtml(item[field.richKey])
+        : adviceHtmlFromPlain(plain);
+      continue;
+    }
     const value = item?.[field.key];
     values[field.key] = field.type === 'datetime' ? toLocalInput(value) : value ?? '';
+  }
+  return values;
+}
+
+/** 校验失败回填：富文本先清洗再放回编辑器，避免原样回显未过滤的 HTML */
+function formValuesFromBody(fields, body) {
+  const values = {};
+  for (const field of fields) {
+    if (field.type === 'richtext') {
+      const html = sanitizeAdviceHtml(body[field.richKey] || '');
+      values[field.richKey] = html;
+      values[field.key] = advicePlainFromHtml(html) || text(body[field.key]);
+      continue;
+    }
+    values[field.key] = body[field.key] ?? '';
   }
   return values;
 }
@@ -148,4 +192,4 @@ function truncate(value, length = 70) {
   return textValue.length > length ? textValue.slice(0, length) + '…' : textValue;
 }
 
-module.exports = { readFields, formValues, displayValue, truncate, isImagePath };
+module.exports = { readFields, formValues, formValuesFromBody, displayValue, truncate, isImagePath };

@@ -16,7 +16,7 @@ const {
   LOCK_AFTER
 } = require('../auth');
 const { SECTIONS, CREATOR_FIELDS, NAV } = require('./schema');
-const { readFields, formValues, displayValue, truncate, isImagePath } = require('./fields');
+const { readFields, formValues, formValuesFromBody, displayValue, truncate, isImagePath } = require('./fields');
 const { listImages, uploadImage, generateClanThumb, deleteClanImage } = require('./images');
 const { defaultRange, formatDateTime } = require('./dates');
 const { parseActivitiesPayload } = require('./bulk');
@@ -200,6 +200,7 @@ router.use(requireAuth);
 
 router.get('/', (req, res) => {
   const pcronep = store.get('pcronep');
+  const daydata = store.get('daydata');
   const index = store.get('index');
   const ghz = store.get('ghz');
   const creatorCount = Object.values(index.upGroups).reduce((sum, list) => sum + list.length, 0);
@@ -210,12 +211,11 @@ router.get('/', (req, res) => {
     active: 'dashboard',
     showPasswordWarning: Boolean(req.adminAccount.mustChangePassword),
     counts: {
-      activities: pcronep.activities.length,
+      activities: daydata.activities.length,
       gachaPools: pcronep.gachaPools.length,
       specialWeapons: pcronep.specialWeapons.length,
       sixStar: pcronep.sixStar.length,
       huodong: pcronep.huodong.length,
-      highlightKeywords: pcronep.highlightKeywords.length,
       upGroups: Object.keys(index.upGroups).length,
       creators: creatorCount,
       articles: index.articles.length,
@@ -459,7 +459,7 @@ router.post('/activities/bulk', (req, res) => {
   const payload = String(req.body.payload || '');
   const parsed = parseActivitiesPayload(payload);
   const errors = [...parsed.errors];
-  const data = clone('pcronep');
+  const data = clone('daydata');
   const existing = new Set(data.activities.map(activityKey));
   const seen = new Set();
   let duplicates = 0;
@@ -490,7 +490,7 @@ router.post('/activities/bulk', (req, res) => {
   }
 
   data.activities.push(...items);
-  store.save('pcronep', data)
+  store.save('daydata', data)
     .then(() => {
       const message = `已批量添加 ${items.length} 条活动` + (duplicates ? `，跳过 ${duplicates} 条重复` : '');
       redirectWithFlash(res, '/admin/activities', message);
@@ -587,7 +587,7 @@ router.post('/:section', (req, res, next) => {
       mode: 'create',
       action: `/admin/${section.key}`,
       item,
-      values: Object.fromEntries(section.fields.map((field) => [field.key, req.body[field.key] ?? ''])),
+      values: formValuesFromBody(section.fields, req.body),
       errors,
       imageOptions: imageOptionsFor(section.fields)
     });
@@ -644,7 +644,7 @@ router.post('/:section/:index', (req, res, next) => {
       mode: 'edit',
       action: `/admin/${section.key}/${index}`,
       item: existing,
-      values: Object.fromEntries(section.fields.map((field) => [field.key, req.body[field.key] ?? ''])),
+      values: formValuesFromBody(section.fields, req.body),
       errors,
       imageOptions: imageOptionsFor(section.fields)
     });

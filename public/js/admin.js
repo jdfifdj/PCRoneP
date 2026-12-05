@@ -193,6 +193,161 @@
     });
   });
 
+  /* 建议富文本：加粗 / 下划线 / 中划线 / 颜色，提交前序列化成受控 HTML */
+  function normalizeColor(value) {
+    if (!value) return '';
+    var color = String(value).trim();
+    if (/^#[0-9a-f]{3}$/i.test(color) || /^#[0-9a-f]{6}$/i.test(color)) return color.toLowerCase();
+    var match = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i.exec(color);
+    if (!match) return '';
+    var parts = [Number(match[1]), Number(match[2]), Number(match[3])];
+    for (var i = 0; i < parts.length; i += 1) {
+      if (parts[i] > 255) return '';
+    }
+    return '#' + parts.map(function (part) {
+      var hex = part.toString(16);
+      return hex.length < 2 ? '0' + hex : hex;
+    }).join('');
+  }
+
+  function escapeText(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function wrapFor(node) {
+    var tag = node.tagName.toLowerCase();
+    var opens = [];
+    var closes = [];
+    function push(open, close) {
+      opens.push(open);
+      closes.unshift(close);
+    }
+
+    if (tag === 'b' || tag === 'strong') push('<strong>', '</strong>');
+    else if (tag === 'u') push('<u>', '</u>');
+    else if (tag === 's' || tag === 'strike' || tag === 'del') push('<s>', '</s>');
+    else if (tag === 'span' || tag === 'font') {
+      var style = node.style || {};
+      var color = tag === 'font' ? normalizeColor(node.getAttribute('color')) : normalizeColor(style.color);
+      if (color) push('<span style="color:' + color + '">', '</span>');
+      var weight = String(style.fontWeight || '');
+      if (weight === 'bold' || weight === 'bolder' || Number(weight) >= 600) push('<strong>', '</strong>');
+      var decoration = String(style.textDecorationLine || style.textDecoration || '');
+      if (/underline/.test(decoration)) push('<u>', '</u>');
+      if (/line-through/.test(decoration)) push('<s>', '</s>');
+    }
+
+    return { open: opens.join(''), close: closes.join('') };
+  }
+
+  function serializeEditor(root) {
+    var out = '';
+    function walk(node) {
+      if (node.nodeType === 3) {
+        out += escapeText(node.nodeValue);
+        return;
+      }
+      if (node.nodeType !== 1) return;
+
+      var tag = node.tagName.toLowerCase();
+      if (tag === 'br') {
+        out += '<br>';
+        return;
+      }
+      if (tag === 'div' || tag === 'p') {
+        if (out && !/<br>$/.test(out)) out += '<br>';
+        for (var i = 0; i < node.childNodes.length; i += 1) walk(node.childNodes[i]);
+        return;
+      }
+
+      var wrap = wrapFor(node);
+      out += wrap.open;
+      for (var j = 0; j < node.childNodes.length; j += 1) walk(node.childNodes[j]);
+      out += wrap.close;
+    }
+
+    walk(root);
+    return out
+      .replace(/(<br>){3,}/g, '<br><br>')
+      .replace(/^(<br>)+/, '')
+      .replace(/(<br>)+$/, '');
+  }
+
+  document.querySelectorAll('[data-richtext]').forEach(function (editor) {
+    var wrap = editor.closest('[data-richtext-wrap]');
+    if (!wrap) return;
+    var input = wrap.querySelector('[data-richtext-input]');
+    var form = editor.closest('form');
+    var savedRange = null;
+
+    function sync() {
+      if (input) input.value = serializeEditor(editor);
+    }
+
+    function restore() {
+      editor.focus();
+      if (!savedRange) return;
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(savedRange);
+    }
+
+    function applyColor(value) {
+      var color = normalizeColor(value);
+      if (!color) return;
+      restore();
+      try { document.execCommand('styleWithCSS', false, false); } catch (error) { /* 忽略 */ }
+      document.execCommand('foreColor', false, color);
+      sync();
+    }
+
+    if (form) form.addEventListener('submit', sync);
+    editor.addEventListener('input', sync);
+
+    document.addEventListener('selectionchange', function () {
+      var selection = window.getSelection();
+      if (!selection || !selection.rangeCount) return;
+      var range = selection.getRangeAt(0);
+      if (editor.contains(range.commonAncestorContainer)) savedRange = range.cloneRange();
+    });
+
+    wrap.querySelectorAll('[data-rt-cmd]').forEach(function (button) {
+      button.addEventListener('mousedown', function (event) { event.preventDefault(); });
+      button.addEventListener('click', function () {
+        restore();
+        try { document.execCommand('styleWithCSS', false, false); } catch (error) { /* 忽略 */ }
+        document.execCommand(button.getAttribute('data-rt-cmd'), false);
+        sync();
+      });
+    });
+
+    wrap.querySelectorAll('[data-rt-color]').forEach(function (button) {
+      button.addEventListener('mousedown', function (event) { event.preventDefault(); });
+      button.addEventListener('click', function () {
+        applyColor(button.getAttribute('data-rt-color'));
+      });
+    });
+
+    var picker = wrap.querySelector('[data-rt-color-input]');
+    if (picker) {
+      picker.addEventListener('input', function () { applyColor(picker.value); });
+    }
+
+    editor.addEventListener('paste', function (event) {
+      event.preventDefault();
+      var clipboard = event.clipboardData || window.clipboardData;
+      var text = clipboard ? clipboard.getData('text/plain') : '';
+      document.execCommand('insertText', false, text);
+      sync();
+    });
+
+    sync();
+  });
+
   document.addEventListener('error', function (event) {
     var el = event.target;
     if (el && el.tagName === 'IMG') el.classList.add('is-broken');

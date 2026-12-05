@@ -19,7 +19,6 @@
   <a class="admin-stat" href="/admin/specialWeapons"><span>专武</span><b><%= counts.specialWeapons %></b></a>
   <a class="admin-stat" href="/admin/sixStar"><span>六星</span><b><%= counts.sixStar %></b></a>
   <a class="admin-stat" href="/admin/huodong"><span>兑换角色</span><b><%= counts.huodong %></b></a>
-  <a class="admin-stat" href="/admin/highlightKeywords"><span>高亮词</span><b><%= counts.highlightKeywords %></b></a>
 </section>
 
 <div class="admin-columns">
@@ -50,7 +49,6 @@
       <li><div><b>卡池</b><span><%= counts.gachaPools %> 条</span></div><a class="admin-btn admin-btn--small" href="/admin/gachaPools">管理</a></li>
       <li><div><b>专武</b><span><%= counts.specialWeapons %> 条</span></div><a class="admin-btn admin-btn--small" href="/admin/specialWeapons">管理</a></li>
       <li><div><b>六星 / 兑换角色</b><span><%= counts.sixStar %> / <%= counts.huodong %> 条</span></div><a class="admin-btn admin-btn--small" href="/admin/sixStar">管理</a></li>
-      <li><div><b>高亮词</b><span><%= counts.highlightKeywords %> 条</span></div><a class="admin-btn admin-btn--small" href="/admin/highlightKeywords">管理</a></li>
     </ul>
   </section>
 
@@ -81,7 +79,8 @@
 <section class="admin-panel">
   <header class="admin-panel__head"><h2>数据文件</h2></header>
   <div class="admin-panel__body admin-files">
-    <div><code>data/pcronep.json</code><span>活动、卡池、专武、六星、兑换、高亮词</span></div>
+    <div><code>data/pcronep.json</code><span>卡池、专武、六星、兑换角色</span></div>
+    <div><code>data/daydata.json</code><span>重要活动日程</span></div>
     <div><code>data/index.json</code><span>UP 主分组、情报文章</span></div>
     <div><code>data/pcroneghz.json</code><span>工会战阶段、作业图、视频攻略</span></div>
     <div><code>data/site.json</code><span>版本、等级、装备、GitHub 链接</span></div>

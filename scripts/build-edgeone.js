@@ -57,6 +57,7 @@ async function main() {
   const site = read('site');
   const indexData = read('index');
   const pcronepData = read('pcronep');
+  const daydataData = read('daydata');
   const ghzData = read('pcroneghz');
   const now = Date.now();
   const base = { site, assetVersion: pkg.version, staticSite: true };
@@ -81,7 +82,7 @@ async function main() {
   write('index.html', indexHtml);
 
   const pcronepHtml = await render('PCRoneP.ejs', {
-    ...buildPcronep(pcronepData, site, now),
+    ...buildPcronep(pcronepData, daydataData, site, now),
     ...base
   });
   write('PCRoneP.html', pcronepHtml);

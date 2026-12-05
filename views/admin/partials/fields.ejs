@@ -1,5 +1,5 @@
 <% fields.forEach((field) => { %>
-<div class="admin-field<%= errors[field.key] ? ' has-error' : '' %>">
+<div class="admin-field<%= field.wide ? ' admin-field--wide' : '' %><%= errors[field.key] ? ' has-error' : '' %>">
   <label for="field-<%= field.key %>">
     <%= field.label %><% if (field.required) { %><span class="admin-required">*</span><% } %>
   </label>
@@ -7,6 +7,28 @@
   <% if (field.type === 'textarea') { %>
   <textarea id="field-<%= field.key %>" name="<%= field.key %>" rows="<%= field.rows || 4 %>"
             placeholder="<%= field.placeholder || '' %>"><%= values[field.key] || '' %></textarea>
+  <% } else if (field.type === 'richtext') { %>
+  <div class="admin-richtext" data-richtext-wrap>
+    <div class="admin-richtext__toolbar" role="toolbar" aria-label="文字格式">
+      <button type="button" class="admin-rt-btn" data-rt-cmd="bold" title="加粗" aria-label="加粗"><b>B</b></button>
+      <button type="button" class="admin-rt-btn" data-rt-cmd="underline" title="下划线" aria-label="下划线"><u>U</u></button>
+      <button type="button" class="admin-rt-btn" data-rt-cmd="strikeThrough" title="中划线" aria-label="中划线"><s>S</s></button>
+      <span class="admin-rt-sep" aria-hidden="true"></span>
+      <button type="button" class="admin-rt-swatch" data-rt-color="#d9534f" style="--sw:#d9534f" title="红色" aria-label="红色"></button>
+      <button type="button" class="admin-rt-swatch" data-rt-color="#2f6fd0" style="--sw:#2f6fd0" title="蓝色" aria-label="蓝色"></button>
+      <button type="button" class="admin-rt-swatch" data-rt-color="#c47b00" style="--sw:#c47b00" title="橙色" aria-label="橙色"></button>
+      <button type="button" class="admin-rt-swatch" data-rt-color="#2e8b57" style="--sw:#2e8b57" title="绿色" aria-label="绿色"></button>
+      <button type="button" class="admin-rt-swatch" data-rt-color="#1f2430" style="--sw:#1f2430" title="黑色" aria-label="黑色"></button>
+      <label class="admin-rt-custom" title="自定义颜色">自定义<input type="color" value="#d9534f" data-rt-color-input aria-label="自定义文字颜色"></label>
+    </div>
+    <div id="field-<%= field.richKey %>" class="admin-richtext__area" contenteditable="true" role="textbox"
+         aria-multiline="true" data-richtext
+         data-placeholder="输入建议内容，可选中文字后使用工具栏设置颜色、加粗、下划线、中划线"><%- values[field.richKey] || '' %></div>
+    <input type="hidden" name="<%= field.richKey %>" value="" data-richtext-input>
+    <noscript>
+      <textarea name="<%= field.key %>" rows="<%= field.rows || 4 %>"><%= values[field.key] || '' %></textarea>
+    </noscript>
+  </div>
   <% } else if (field.type === 'select') { %>
   <select id="field-<%= field.key %>" name="<%= field.key %>">
     <% (field.options || []).forEach((option) => { %>

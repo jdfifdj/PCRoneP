@@ -703,9 +703,7 @@ img { display: block; max-width: 100%; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.advice .highlight-red { color: var(--pink-deep); font-weight: 600; }
-.advice .highlight-blue { color: var(--blue-deep); font-weight: 600; }
-.advice .highlight-orange { color: #b8730a; font-weight: 600; }
+.advice .advice-label { color: var(--blue-deep); font-weight: 700; }
 
 .gacha .row h3 { font-size: 13.5px; }
 .gacha__body .meta { font-size: 10px; margin-top: 2px; }

@@ -9,6 +9,7 @@ const FILES = {
   site: 'site.json',
   index: 'index.json',
   pcronep: 'pcronep.json',
+  daydata: 'daydata.json',
   ghz: 'pcroneghz.json',
   admins: 'admins.json'
 };

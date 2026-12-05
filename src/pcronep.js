@@ -1,7 +1,17 @@
 'use strict';
 
 const T = require('../public/js/time');
-const { createHighlighter } = require('./highlight');
+const {
+  sanitizeAdviceHtml,
+  adviceHtmlFromPlain,
+  advicePlainFromHtml,
+  decorateAdviceLabel
+} = require('./richtext');
+
+const ADVICE_LABELS = {
+  gacha: '抽卡建议',
+  weapon: '开专建议'
+};
 
 const WINDOWS = {
   activity: [10, 0],
@@ -47,8 +57,30 @@ function categoryOf(icon) {
   return CATEGORY_BY_ICON[icon] || 4;
 }
 
-function enhance(item, kind, now, highlight) {
+/** 建议正文：保留后台设置的加粗 / 下划线 / 删除线 / 颜色，并确保标签以默认样式出现 */
+function buildAdvice(item, kind) {
+  const plain = String(item.advice || '');
+  const rich = item.adviceHtml ? sanitizeAdviceHtml(item.adviceHtml) : '';
+  const body = rich || adviceHtmlFromPlain(plain);
+  const advice = plain || advicePlainFromHtml(rich);
+
+  if (!body) return { advice, adviceHtml: '' };
+
+  const label = ADVICE_LABELS[kind];
+  if (!label) return { advice, adviceHtml: body };
+
+  const decorated = decorateAdviceLabel(body, label);
+  return {
+    advice,
+    adviceHtml: decorated.found
+      ? decorated.html
+      : '<span class="advice-label">' + label + '：</span>' + body
+  };
+}
+
+function enhance(item, kind, now) {
   const status = T.statusOf(item.start, item.end, now);
+  const advice = buildAdvice(item, kind);
   return {
     ...item,
     kind,
@@ -58,7 +90,8 @@ function enhance(item, kind, now, highlight) {
     countdown: T.countdown(item.start, item.end, now),
     progress: T.progressOf(item.start, item.end, now),
     range: T.range(item.start, item.end),
-    adviceHtml: item.advice ? highlight(item.advice) : ''
+    advice: advice.advice,
+    adviceHtml: advice.adviceHtml
   };
 }
 
@@ -115,17 +148,15 @@ function sortByUrgency(a, b, now) {
   return T.parse(b.end) - T.parse(a.end);
 }
 
-function visible(list, kind, now, highlight) {
+function visible(list, kind, now) {
   const [before, after] = WINDOWS[kind];
   return list
     .filter((item) => T.isVisible(item.start, item.end, now, before, after))
-    .map((item) => enhance(item, kind, now, highlight));
+    .map((item) => enhance(item, kind, now));
 }
 
-function buildPcronep(data, site, now = Date.now()) {
-  const highlight = createHighlighter(data.highlightKeywords);
-
-  const activities = visible(data.activities, 'activity', now, highlight)
+function buildPcronep(data, daydata, site, now = Date.now()) {
+  const activities = visible((daydata && daydata.activities) || [], 'activity', now)
     .sort((a, b) => sortByUrgency(a, b, now));
   const merged = mergeActivities(activities).sort((a, b) => sortByUrgency(a, b, now));
 
@@ -134,13 +165,13 @@ function buildPcronep(data, site, now = Date.now()) {
     items: merged.filter((item) => categoryOf(item.icon) === column.key)
   }));
 
-  const gacha = visible(data.gachaPools, 'gacha', now, highlight)
+  const gacha = visible(data.gachaPools, 'gacha', now)
     .sort((a, b) => T.parse(a.end) - T.parse(b.end));
-  const weapons = visible(data.specialWeapons, 'weapon', now, highlight)
+  const weapons = visible(data.specialWeapons, 'weapon', now)
     .sort((a, b) => T.parse(a.end) - T.parse(b.end));
-  const sixStar = visible(data.sixStar, 'sixStar', now, highlight)
+  const sixStar = visible(data.sixStar, 'sixStar', now)
     .sort((a, b) => T.parse(a.start) - T.parse(b.start));
-  const roles = visible(data.huodong, 'role', now, highlight)
+  const roles = visible(data.huodong, 'role', now)
     .sort((a, b) => T.parse(a.start) - T.parse(b.start));
 
   return {

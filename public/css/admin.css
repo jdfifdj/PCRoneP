@@ -517,6 +517,87 @@ button, input, select, textarea { font: inherit; }
 .admin-field.has-error select { border-color: #e8a1aa; background: #fffafa; }
 .admin-error { margin: 0; color: var(--ad-red); font-size: 11.5px; }
 .admin-hint { margin: 0; color: var(--ad-muted); font-size: 11px; line-height: 1.5; }
+
+/* 建议富文本 */
+.admin-richtext {
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.admin-richtext:focus-within {
+  border-color: #f0a9c5;
+  box-shadow: 0 0 0 3px rgba(241, 82, 139, .1);
+}
+.admin-field.has-error .admin-richtext { border-color: #e8a1aa; background: #fffafa; }
+.admin-richtext__toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ad-line);
+  background: #fbfaf8;
+}
+.admin-rt-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ad-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ad-navy);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.admin-rt-btn:hover { border-color: #f0a9c5; color: var(--ad-pink); }
+.admin-rt-sep { width: 1px; height: 18px; background: var(--ad-line); margin: 0 2px; }
+.admin-rt-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, .15);
+  border-radius: 50%;
+  background: var(--sw);
+  cursor: pointer;
+  transition: transform .15s;
+}
+.admin-rt-swatch:hover { transform: scale(1.12); }
+.admin-rt-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--ad-muted);
+  cursor: pointer;
+}
+.admin-rt-custom input[type="color"] {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.admin-richtext__area {
+  min-height: 110px;
+  padding: 10px 12px;
+  outline: none;
+  color: var(--ad-navy);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+.admin-richtext__area:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ad-muted);
+  pointer-events: none;
+}
+.admin-richtext__area strong { font-weight: 700; }
 .admin-form__actions {
   display: flex;
   align-items: center;
